@@ -30,6 +30,13 @@ class TestExtHtml:
         assert app.statuscode == 0
         ensure_redirect('another.html', 'index.html')
 
+    @pytest.mark.sphinx('html', testroot='prefix_slashes')
+    def test_prefix_slashes(self, app: Sphinx, ensure_redirect):
+        app.build()
+        assert app.statuscode == 0
+        ensure_redirect('another.html', 'index.html')
+        ensure_redirect('docs/old.html', 'docs/page.html')
+
     @pytest.mark.sphinx('html', testroot='simple')
     def test_simple_rebuild(self, app_params, make_app, ensure_redirect):
         args, kwargs = app_params
