@@ -137,6 +137,11 @@ def remove_suffix(docname: str, suffixes: list[str]) -> str:
     return docname
 
 
+def relative_redirect_path(path: str) -> Path:
+    """Convert a redirect path to a path relative to the source or output root."""
+    return Path(PureWindowsPath(path.lstrip('/\\')))
+
+
 def build_redirects(app: Sphinx, exception: Exception | None) -> None:
     """
     Build amd write redirects
@@ -218,9 +223,9 @@ def build_redirects(app: Sphinx, exception: Exception | None) -> None:
 
     # write redirects
     for src_redirect_from, src_redirect_to in redirects.items():
-        # Normalize path - src_redirect_.* is relative so drive letters aren't an issue.
-        src_redirect_from = Path(PureWindowsPath(src_redirect_from))
-        src_redirect_to = Path(PureWindowsPath(src_redirect_to))
+        # Normalize path and treat a leading slash as relative to the docs root.
+        src_redirect_from = relative_redirect_path(src_redirect_from)
+        src_redirect_to = relative_redirect_path(src_redirect_to)
 
         # remove extensions
         redirect_from_name = remove_suffix(
@@ -333,7 +338,9 @@ class CheckRedirectsDiffBuilder(Builder):
             return
 
         absolute_redirects = {
-            (src_path / redirect_from).resolve(): (src_path / redirect_to).resolve()
+            (src_path / relative_redirect_path(redirect_from)).resolve(): (
+                src_path / relative_redirect_path(redirect_to)
+            ).resolve()
             for redirect_from, redirect_to in rediraffe_redirects.items()
         }
 
