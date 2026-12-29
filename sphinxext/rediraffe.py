@@ -50,13 +50,13 @@ RE_OBJ = re.compile(r"(?:(\"|')(.*?)\1|(\S+))\s+(?:(\"|')(.*?)\4|(\S+))")
 READTHEDOCS_BUILDERS = ['readthedocs', 'readthedocsdirhtml']
 
 
-def create_graph(path: Path) -> dict[str, str]:
+def create_graph(path: Path, encoding: str = 'utf-8') -> dict[str, str]:
     """
     Convert a file containing a whitespace delimited edge list (key value pairs) to a dict. Throws error on duplicate keys.
     """
     graph_edges = {}
     broken = False
-    with path.open(encoding='utf-8') as file:
+    with path.open(encoding=encoding) as file:
         lines = file.readlines()
     for line_num, line in enumerate(lines, start=1):
         line = line.strip()
@@ -198,7 +198,7 @@ def build_redirects(app: Sphinx, exception: Exception | None) -> None:
             return
 
         try:
-            graph_edges = create_graph(path)
+            graph_edges = create_graph(path, app.config.source_encoding)
         except ExtensionError as e:
             app.statuscode = 1
             raise e
@@ -323,7 +323,9 @@ class CheckRedirectsDiffBuilder(Builder):
                 self.app.statuscode = 1
                 return
             try:
-                rediraffe_redirects = create_graph(redirects_path)
+                rediraffe_redirects = create_graph(
+                    redirects_path, self.app.config.source_encoding
+                )
             except ExtensionError:
                 self.app.statuscode = 1
                 return
